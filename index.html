@@ -1,0 +1,22 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Путь к вершине</title>
+<style>body{background:#201729;color:#ffe4ae;display:grid;place-items:center;height:100dvh;margin:0;text-align:center;font:bold 16px monospace}h1{font-size:clamp(22px,6vw,48px);text-shadow:3px 4px #983a32}progress{width:80%;accent-color:#f5ae45}button{padding:12px;background:#ffe4ae}</style>
+<main><h1>ПУТЬ К ВЕРШИНЕ</h1><progress max="100" value="0"></progress><p>Загрузка игры… 0%</p><button hidden onclick="location.reload()">Повторить</button></main>
+<script>
+(async()=>{
+const msg=document.querySelector('p'),bar=document.querySelector('progress')
+try{
+let bytes=0
+const parts=await Promise.all(["game-0.bin","game-1.bin","game-2.bin","game-3.bin","game-4.bin","game-5.bin"].map(async name=>{
+const r=await fetch('./'+name)
+if(!r.ok)throw Error(name)
+const reader=r.body.getReader(), chunks=[]
+while(true){const {done,value}=await reader.read();if(done)break
+chunks.push(value);bytes+=value.length;bar.value=Math.min(100,Math.floor(bytes*100/95554853));msg.textContent='Загрузка игры… '+bar.value+'%'}
+return new Blob(chunks)
+}))
+msg.textContent='Запускаем игру…'
+const html=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).text()
+document.open();document.write(html);document.close()
+}catch(e){console.error(e);msg.textContent='Не удалось загрузить игру. Проверьте соединение и обновите браузер.';document.querySelector('button').hidden=false}
+})()
+</script></html>
